@@ -1,0 +1,23 @@
+name: enforce-https
+on:
+  push:
+    paths:
+      - '.github/workflows/enforce-https.yml'
+  workflow_dispatch:
+permissions:
+  pages: write
+jobs:
+  enforce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read Pages settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/pages || true
+      - name: Enforce HTTPS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT repos/${{ github.repository }}/pages -F https_enforced=true
+          gh api repos/${{ github.repository }}/pages
